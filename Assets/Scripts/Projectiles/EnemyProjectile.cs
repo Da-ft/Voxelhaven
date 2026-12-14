@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class EnemyProjectile : MonoBehaviour
 {
@@ -6,16 +7,17 @@ public class EnemyProjectile : MonoBehaviour
     private float speed;
     private GameObject source;
     private bool isInitialized = false;
+    private Coroutine lifetimeRoutine;
 
-    public void Initialize(float damageAmount, float moveSpeed, GameObject sourceObject = null)
+    public void Initialize(float damageAmount, float moveSpeed, GameObject sourceObject = null, float lifetime = 5f)
     {
-        this.damage = damageAmount;
-        this.speed = moveSpeed;
-        this.source = sourceObject;
-        this.isInitialized = true;
+        damage = damageAmount;
+        speed = moveSpeed;
+        source = sourceObject;
+        isInitialized = true;
 
-        // TODO: Back to the bulletpool at the end of lifetime
-        Destroy(gameObject, 5f);
+        if (lifetimeRoutine != null) StopCoroutine(lifetimeRoutine);
+        lifetimeRoutine = StartCoroutine(DespawnAfterLifetime(lifetime));
     }
 
     private void Update()
@@ -27,7 +29,8 @@ public class EnemyProjectile : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        // Player needs tag:"Player" and IDamageable
+        if (!isInitialized) return;
+
         if (other.CompareTag("Player") && other.TryGetComponent(out IDamageable damageable))
         {
             DamageInfo info = new DamageInfo
@@ -39,13 +42,38 @@ public class EnemyProjectile : MonoBehaviour
             };
 
             damageable.TakeDamage(info);
-
-            Debug.Log($"Projektil trifft Spieler für {damage} Schaden!");
-            Destroy(gameObject);
+            ReturnToPool();
         }
         else if (!other.isTrigger)
         {
-            Destroy(gameObject);
+            ReturnToPool();
+        }
+    }
+
+    private IEnumerator DespawnAfterLifetime(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        ReturnToPool();
+    }
+
+    private void ReturnToPool()
+    {
+        isInitialized = false;
+        if (lifetimeRoutine != null)
+        {
+            StopCoroutine(lifetimeRoutine);
+            lifetimeRoutine = null;
+        }
+        ObjectPoolManager.ReturnObjectToPool(gameObject, ObjectPoolManager.PoolType.Projectiles);
+    }
+
+    private void OnDisable()
+    {
+        isInitialized = false;
+        if (lifetimeRoutine != null)
+        {
+            StopCoroutine(lifetimeRoutine);
+            lifetimeRoutine = null;
         }
     }
 }

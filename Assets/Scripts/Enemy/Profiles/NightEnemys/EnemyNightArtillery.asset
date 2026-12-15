@@ -22,5 +22,18 @@ MonoBehaviour:
   dropPrefab: {fileID: 7189525440805237327, guid: 3f307fb274222e145a659c36246b7ab7, type: 3}
   deathVfxPrefab: {fileID: 0}
   projectileAOE: {fileID: 8325555580930123219, guid: 62702d259ee513c47a7d53893243554a, type: 3}
+  subProjectilePrefab: {fileID: 5782689713099341137, guid: d086983515e0f764b97e511ff6e69ba7, type: 3}
+  impactMarkerPrefab: {fileID: 0}
+  vfxMuzzleSpawn: {fileID: 0}
+  vfxAirburstSplit: {fileID: 0}
+  vfxSubImpact: {fileID: 0}
+  minRange: 5
   flightTime: 1.5
+  splitWorldY: 10
+  arcPeakHeight: 2
+  splitCount: 5
+  spreadRadius: 3
+  minSubSpacing: 1.4
+  subFallTime: 0.5
   aoeRadius: 3.5
+  groundWorldY: 0

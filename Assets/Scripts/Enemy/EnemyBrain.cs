@@ -2,12 +2,13 @@ using System.Net.Http.Headers;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class EnemyBrain : MonoBehaviour
+public class EnemyBrain : MonoBehaviour, IDamageable
 {
     [Header("Configuration")]
     [Tooltip("Place correct Enemy Scriptable Object!")]
     public EnemyProfileSO enemyProfile;
     public NavMeshAgent agent;
+    public GameObject floatingTextPrefab;
     public Transform PlayerTarget { get; private set; }
 
     [Header("Runtime Variables (Read Only)")]
@@ -62,12 +63,38 @@ public class EnemyBrain : MonoBehaviour
         currentState?.Enter(this);
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(DamageInfo damageInfo)
     {
-        currentHealth -= amount;
+        currentHealth -= damageInfo.amount;
+
+        ShowFloatingText(damageInfo);
+
         if (currentHealth <= 0)
         {
             Die();
+        }
+    }
+
+    private void ShowFloatingText(DamageInfo damageInfo)
+    {
+        if (floatingTextPrefab == null) return;
+
+        // Leichter Zufalls-Offset, damit Zahlen nicht exakt übereinander stehen
+        Vector3 randomOffset = new Vector3(
+            Random.Range(-0.3f, 0.3f),
+            Random.Range(1.2f, 1.8f),
+            Random.Range(-0.3f, 0.3f)
+        );
+
+        Vector3 spawnPos = transform.position + randomOffset;
+
+        // Prefab erzeugen
+        GameObject textObj = Instantiate(floatingTextPrefab, spawnPos, Quaternion.identity);
+
+        // Werte an PopupText übergeben
+        if (textObj.TryGetComponent(out PopupText popupText))
+        {
+            popupText.Setup(damageInfo.amount, damageInfo.isCritical);
         }
     }
 
